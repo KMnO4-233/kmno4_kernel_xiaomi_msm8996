@@ -16,8 +16,14 @@
 
 OBJCOPYFLAGS_Image :=-O binary -R .note -R .note.gnu.build-id -R .comment -S
 
+quiet_cmd_concat = CAT     $@
+      cmd_concat = cat $(filter-out FORCE,$^) > $@
+
 targets := Image Image.bz2 Image.gz Image.lz4 Image.lzma Image.lzo \
-	Image.zst Image.xz image.fit
+	Image.zst Image.xz image.fit Image.gz-dtb
+
+$(obj)/Image.gz-dtb: $(obj)/Image.gz $(obj)/dts/qcom/msm8996pro-xiaomi-lithium.dtb FORCE
+	$(call if_changed,concat)
 
 $(obj)/Image: vmlinux FORCE
 	$(call if_changed,objcopy)
